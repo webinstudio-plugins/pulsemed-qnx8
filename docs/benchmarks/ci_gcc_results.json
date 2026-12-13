@@ -1,0 +1,13 @@
+{
+  "compiler": "GCC 15",
+  "samples_per_step_op": 100000,
+  "supervisor_struct_bytes": 196696,
+  "blackbox_capacity": 4096,
+  "zero_heap_verified": true,
+  "operations": [
+    {"name": "nominal_1khz_step", "mean_ns": 45.47, "p50_ns": 44, "p95_ns": 46, "p99_ns": 47, "max_ns": 15757},
+    {"name": "tmr_single_isolate_plus_crc", "mean_ns": 513.19, "p50_ns": 507, "p95_ns": 526, "p99_ns": 547, "max_ns": 15338},
+    {"name": "emergency_clamp_trip_plus_crc", "mean_ns": 513.75, "p50_ns": 509, "p95_ns": 528, "p99_ns": 542, "max_ns": 13794},
+    {"name": "blackbox_verify_256_crc32c", "mean_ns": 115233.43, "p50_ns": 114307, "p95_ns": 121095, "p99_ns": 127828, "max_ns": 155822}
+  ]
+}

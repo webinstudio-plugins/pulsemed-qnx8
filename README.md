@@ -32,6 +32,21 @@ PulseMedQNX 8.0 structures that contract around native QNX OS 8.0 microkernel pr
    - Entire supervisor (`pm_supervisor_t`) including a 4,096-entry static black-box ring buffer uses **zero `malloc`/`calloc`/`realloc`/`free` calls**, proven in Linux CI via linker interposition (`-Wl,--wrap=malloc`).
    - Every state transition and periodic checkpoint chains an **IEEE CRC-32C (`0x82F63B78`)** digest; flipping any single bit anywhere in the retained ring causes `pm_blackbox_verify()` to fail immediately.
 
+## Measured CI Benchmarks (Linux x86_64)
+
+Pinned from [GitHub Actions run `49123246622`](https://github.com/webinstudio-plugins/pulsemed-qnx8/actions/runs/49123246622) (`100,000` samples per control step after `2,000` warm-ups using `CLOCK_MONOTONIC`; static `pm_supervisor_t` = **`196,696` bytes** including `4,096`-record black-box ring; **`0` heap allocations** proven via `-Wl,--wrap=malloc`; **`64/64` ticks bit-exact C11↔JS parity**, final CRC-32C **`0x76d1cbe4`**):
+
+| Operation | Compiler / Mode | p50 ns | p95 ns | p99 ns | Max ns |
+|---|---|---:|---:|---:|---:|
+| `nominal_1khz_step` | GCC 15 (`-O3`, `--wrap=malloc`) | **44** | 46 | **47** | 15,757 |
+| `tmr_single_isolate_plus_crc` | GCC 15 (`-O3`, `--wrap=malloc`) | **507** | 526 | **547** | 15,338 |
+| `emergency_clamp_trip_plus_crc` | GCC 15 (`-O3`, `--wrap=malloc`) | **509** | 528 | **542** | 13,794 |
+| `blackbox_verify_256_crc32c` | GCC 15 (`-O3`, `--wrap=malloc`) | 114,307 | 121,095 | 127,828 | 155,822 |
+| `nominal_1khz_step` | Clang 21.1.8 (`ASan+UBSan`) | **55** | 64 | **77** | 17,964 |
+| `tmr_single_isolate_plus_crc` | Clang 21.1.8 (`ASan+UBSan`) | **262** | 363 | **458** | 23,002 |
+| `emergency_clamp_trip_plus_crc` | Clang 21.1.8 (`ASan+UBSan`) | **261** | 352 | **403** | 24,554 |
+| `blackbox_verify_256_crc32c` | Clang 21.1.8 (`ASan+UBSan`) | 50,622 | 57,809 | 61,589 | 87,312 |
+
 ## Honest Verification Scope
 
 - **Verified Automatically in GitHub Actions (Linux x86_64):**

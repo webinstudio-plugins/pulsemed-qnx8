@@ -1,0 +1,13 @@
+{
+  "compiler": "Clang 21.1.8 ASan+UBSan",
+  "samples_per_step_op": 100000,
+  "supervisor_struct_bytes": 196696,
+  "blackbox_capacity": 4096,
+  "zero_heap_verified": true,
+  "operations": [
+    {"name": "nominal_1khz_step", "mean_ns": 57.52, "p50_ns": 55, "p95_ns": 64, "p99_ns": 77, "max_ns": 17964},
+    {"name": "tmr_single_isolate_plus_crc", "mean_ns": 277.14, "p50_ns": 262, "p95_ns": 363, "p99_ns": 458, "max_ns": 23002},
+    {"name": "emergency_clamp_trip_plus_crc", "mean_ns": 274.03, "p50_ns": 261, "p95_ns": 352, "p99_ns": 403, "max_ns": 24554},
+    {"name": "blackbox_verify_256_crc32c", "mean_ns": 51456.56, "p50_ns": 50622, "p95_ns": 57809, "p99_ns": 61589, "max_ns": 87312}
+  ]
+}
