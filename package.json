@@ -1,0 +1,10 @@
+{
+  "name": "pulsemed-qnx8",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Deterministic 1 kHz surgical robotics & ICU infusion safety supervisor for QNX OS 8.0",
+  "scripts": {
+    "test": "node scripts/verify_all.mjs"
+  }
+}

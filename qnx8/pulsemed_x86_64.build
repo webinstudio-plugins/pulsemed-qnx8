@@ -1,0 +1,37 @@
+# PulseMedQNX 8.0 — QNX OS 8.0 IFS Buildfile (x86_64 QEMU Target)
+# Note: Validated structurally; requires QNX SDP 8.0 mkifs to assemble bootable .ifs.
+
+[virtual=x86_64,multiboot] boot = {
+    startup-x86 -v
+    PATH=/proc/boot:/bin:/usr/bin LD_LIBRARY_PATH=/proc/boot:/lib:/usr/lib procnto-smp-instr -v
+}
+
+[+script] startup-script = {
+    procmgr_symlink ../../proc/boot/libc.so.6 /usr/lib/ldqnx-64.so.2
+    display_msg "PulseMedQNX 8.0 — Deterministic Surgical & ICU Safety Supervisor"
+
+    # Load QNX OS 8.0 compiled least-privilege security policy before mounting drivers
+    secpolpush /etc/system/config/pulsemed.secpol.bin
+
+    # Launch safety supervisor under dedicated init type -> drops to pulsemed_super_t
+    on -T pulsemed_super_init_t -u 1001:1001 /proc/boot/pulsemed_resmgr &
+    waitfor /dev/pulsemed0 5
+
+    # Launch interactive diagnostic shell
+    reopen /dev/ser1
+    [+session] sh &
+}
+
+[type=link] /bin/sh=/proc/boot/ksh
+[type=link] /dev/console=/dev/ser1
+
+libc.so.6
+libsecpol.so.1
+/etc/system/config/pulsemed.secpol.bin=pulsemed.secpol.bin
+
+[perms=0755]
+ksh
+on
+waitfor
+pidin
+pulsemed_resmgr

@@ -1,0 +1,32 @@
+# PulseMedQNX 8.0 — QNX OS 8.0 IFS Buildfile (aarch64le Raspberry Pi 5 Target)
+# Note: Validated structurally; requires QNX SDP 8.0 mkifs + RPi5 BSP to assemble bootable .ifs.
+
+[image=0x800000]
+[virtual=aarch64le,raw] boot = {
+    startup-bcm2712 -v
+    PATH=/proc/boot:/bin:/usr/bin LD_LIBRARY_PATH=/proc/boot:/lib:/usr/lib procnto-smp-instr -v
+}
+
+[+script] startup-script = {
+    procmgr_symlink ../../proc/boot/libc.so.6 /usr/lib/ldqnx-64.so.2
+    display_msg "PulseMedQNX 8.0 (aarch64le) — Deterministic Surgical & ICU Safety Supervisor"
+
+    secpolpush /etc/system/config/pulsemed.secpol.bin
+    on -T pulsemed_super_init_t -u 1001:1001 /proc/boot/pulsemed_resmgr &
+    waitfor /dev/pulsemed0 5
+
+    [+session] sh &
+}
+
+[type=link] /bin/sh=/proc/boot/ksh
+
+libc.so.6
+libsecpol.so.1
+/etc/system/config/pulsemed.secpol.bin=pulsemed.secpol.bin
+
+[perms=0755]
+ksh
+on
+waitfor
+pidin
+pulsemed_resmgr

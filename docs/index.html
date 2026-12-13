@@ -1,0 +1,229 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>PulseMedQNX 8.0 — Surgical Robotics &amp; ICU Infusion Safety Supervisor</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-mark" aria-hidden="true">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <polyline points="22 12 18 12 15 21 9 3 6 12 2 12"></polyline>
+        </svg>
+      </div>
+      <div>
+        <h1>PulseMedQNX 8.0</h1>
+        <p>Deterministic 1 kHz Surgical Force &amp; ICU Infusion Safety Supervisor for QNX OS 8.0</p>
+      </div>
+    </div>
+    <div class="status-strip">
+      <span id="state-pill" class="pill state-active"><span class="pill-dot"></span><span id="state-text">ACTIVE</span></span>
+      <span class="pill mono">Tick <span id="tick-count">0</span></span>
+      <span class="pill mono" id="clamp-pill">CLAMP: OPEN</span>
+      <span class="pill mono" id="bb-pill">CRC-32C: VERIFIED</span>
+    </div>
+  </header>
+
+  <main class="shell">
+    <!-- Left Column: Live Oscilloscopes + Fault Injection Console -->
+    <section class="panel" aria-label="Real-time telemetry and fault injection">
+      <div class="panel-header">
+        <div>
+          <h2>1 kHz Dual-Domain TMR Oscilloscope</h2>
+          <div class="panel-sub">Bit-exact JavaScript twin of <span class="mono">src/pulsemed_core.c</span> (verified against compiled C11 golden trace)</div>
+        </div>
+        <div class="btn-row">
+          <button id="btn-toggle" class="btn btn-primary" type="button">Pause</button>
+          <button id="btn-step" class="btn" type="button">Step +1 ms</button>
+          <button id="btn-reset" class="btn" type="button">Cold Reboot</button>
+        </div>
+      </div>
+
+      <div id="fault-banner" class="fault-banner">
+        <span id="fault-summary">All 6 TMR channels nominal. Surgical clamp open, ICU infusion valve delivering.</span>
+        <div class="ch-strip" aria-label="Channel health">
+          <span class="panel-sub">Force</span>
+          <span id="led-f0" class="ch-badge">F0</span>
+          <span id="led-f1" class="ch-badge">F1</span>
+          <span id="led-f2" class="ch-badge">F2</span>
+          <span class="panel-sub" style="margin-left:6px;">Flow</span>
+          <span id="led-q0" class="ch-badge">Q0</span>
+          <span id="led-q1" class="ch-badge">Q1</span>
+          <span id="led-q2" class="ch-badge">Q2</span>
+        </div>
+      </div>
+
+      <div class="readout-row">
+        <div class="readout">
+          <div class="readout-label">Voted Tip Force</div>
+          <div class="readout-val mono" id="val-force">4.20 N</div>
+          <div class="readout-note">Limit ±15.0 N · Tol 0.45 N</div>
+        </div>
+        <div class="readout">
+          <div class="readout-label">Voted ICU Flow</div>
+          <div class="readout-val mono" id="val-flow">25.0 mL/h</div>
+          <div class="readout-note">Limit 120 mL/h · Tol 1.5</div>
+        </div>
+        <div class="readout">
+          <div class="readout-label">Line Pressure / Air</div>
+          <div class="readout-val mono" id="val-press">18.5 kPa · 0 µL</div>
+          <div class="readout-note">Occlusion 65 kPa · Air 50 µL</div>
+        </div>
+        <div class="readout">
+          <div class="readout-label">Loop WCET / Clean</div>
+          <div class="readout-val mono" id="val-wcet">40 µs · 0</div>
+          <div class="readout-note">Budget ≤250 µs · Re-arm ≥5</div>
+        </div>
+      </div>
+
+      <div class="scope-wrap">
+        <div class="scope-meta">
+          <strong>Surgical Manipulator Tip Force (N) — 3-Channel TMR Voter</strong>
+          <div class="legend">
+            <span><i class="swatch" style="background:#2dd4bf"></i>Ch.0</span>
+            <span><i class="swatch" style="background:#60a5fa"></i>Ch.1</span>
+            <span><i class="swatch" style="background:#94a3b8"></i>Ch.2</span>
+            <span><i class="swatch" style="background:#ffffff"></i>Voted Output</span>
+            <span><i class="swatch" style="background:#f43f5e"></i>15 N Limit</span>
+          </div>
+        </div>
+        <canvas id="canvas-force" class="scope" width="820" height="162"></canvas>
+      </div>
+
+      <div class="scope-wrap">
+        <div class="scope-meta">
+          <strong>ICU Infusion Rate (mL/h) &amp; Downstream Line Pressure (kPa)</strong>
+          <div class="legend">
+            <span><i class="swatch" style="background:#34d399"></i>Voted Flow</span>
+            <span><i class="swatch" style="background:#f59e0b"></i>Line Pressure</span>
+            <span><i class="swatch" style="background:#f43f5e"></i>65 kPa Occlusion</span>
+          </div>
+        </div>
+        <canvas id="canvas-flow" class="scope" width="820" height="162"></canvas>
+      </div>
+
+      <div class="panel-header" style="margin-top:16px; margin-bottom:10px;">
+        <h2>IEC 62304 / ISO 13482 Fault-Injection Deck</h2>
+        <span class="panel-sub">Inject live faults and verify deterministic isolation or immediate fail-closed clamp</span>
+      </div>
+
+      <div class="btn-row" style="margin-bottom:10px;">
+        <button class="btn btn-warn" data-fault="force_ch2" type="button">Ch.2 Force Drift (+4.2 N)</button>
+        <button class="btn btn-warn" data-fault="flow_ch0" type="button">Ch.0 Flow Stuck (0 mL/h)</button>
+        <button class="btn btn-danger" data-fault="dual_force" type="button">Dual-Channel Force Fault</button>
+        <button class="btn btn-danger" data-fault="occlusion" type="button">ICU Occlusion (72 kPa)</button>
+        <button class="btn btn-danger" data-fault="bubble" type="button">Air-in-Line (65 µL)</button>
+        <button class="btn btn-danger" data-fault="wcet" type="button">WCET Overrun (295 µs)</button>
+        <button class="btn btn-danger" data-fault="estop" type="button">HW E-Stop (Prio 63)</button>
+      </div>
+
+      <div class="btn-row">
+        <button id="btn-clear-faults" class="btn" type="button">Clear Simulated Faults</button>
+        <button id="btn-ack" class="btn btn-primary" type="button">Dual-Token Recovery (0x514E5838)</button>
+        <button id="btn-tamper" class="btn btn-danger" type="button">Flip 1 Black-Box Bit (Tamper Test)</button>
+      </div>
+    </section>
+
+    <!-- Right Column: QNX 8.0 Architecture / CRC-32C Black-Box / CI Benchmarks -->
+    <aside class="panel" aria-label="QNX architecture, forensic black-box, and CI benchmarks">
+      <div class="tabs" role="tablist">
+        <button class="tab-btn active" data-tab="blackbox" role="tab" aria-selected="true" type="button">CRC-32C Black-Box</button>
+        <button class="tab-btn" data-tab="qnx" role="tab" aria-selected="false" type="button">QNX 8.0 Microkernel</button>
+        <button class="tab-btn" data-tab="ci" role="tab" aria-selected="false" type="button">CI Benchmarks</button>
+      </div>
+
+      <!-- Tab 1: Black-Box -->
+      <div id="tab-blackbox" class="tab-panel active">
+        <div class="panel-header" style="margin-bottom:8px;">
+          <h2>Tamper-Evident Flight Recorder</h2>
+          <span class="mono panel-sub" id="bb-tail">Tail 0x00000000</span>
+        </div>
+        <p class="panel-sub" style="margin-top:0;">
+          4,096-entry static ring buffer with chained IEEE CRC-32C (<span class="mono">0x82F63B78</span>). Zero dynamic allocation.
+        </p>
+        <table class="data-table mono">
+          <thead>
+            <tr>
+              <th>Seq</th>
+              <th>Transition</th>
+              <th>Faults</th>
+              <th>Chain CRC-32C</th>
+            </tr>
+          </thead>
+          <tbody id="bb-tbody"></tbody>
+        </table>
+      </div>
+
+      <!-- Tab 2: QNX 8.0 Microkernel -->
+      <div id="tab-qnx" class="tab-panel">
+        <div class="panel-header" style="margin-bottom:8px;">
+          <h2>QNX OS 8.0 Priority &amp; Secpol Architecture</h2>
+        </div>
+        <p class="panel-sub" style="margin-top:0;">
+          Uses <span class="mono">SCHED_FIFO</span> + <span class="mono">PTHREAD_PRIO_INHERIT</span> (QNX OS 8.0 discontinued legacy 7.1 APS) and <span class="mono">secpol_transition_type()</span> least-privilege isolation on <span class="mono">/dev/pulsemed0</span>.
+        </p>
+        <div class="prio-ladder">
+          <div class="prio-tier">
+            <span class="prio-num">PRIO 63</span>
+            <div><strong>Hardware E-Stop Pulse</strong><br><span class="panel-sub">PULSE_CODE_ESTOP → FAULT_LOCKED</span></div>
+            <span class="sec-tag">pulsemed_super_t</span>
+          </div>
+          <div class="prio-tier">
+            <span class="prio-num">PRIO 50</span>
+            <div><strong>1 kHz Safety Supervisor</strong><br><span class="panel-sub">SIGEV_PULSE_INIT + /dev/pulsemed0</span></div>
+            <span class="sec-tag">pulsemed_super_t</span>
+          </div>
+          <div class="prio-tier">
+            <span class="prio-num">PRIO 35</span>
+            <div><strong>TMR Sensor Acquisition</strong><br><span class="panel-sub">DCMD_PULSEMED_SUBMIT_FRAME</span></div>
+            <span class="sec-tag">pulsemed_sensor_t</span>
+          </div>
+          <div class="prio-tier">
+            <span class="prio-num">PRIO 20</span>
+            <div><strong>Clinical Telemetry UI</strong><br><span class="panel-sub">Read-only io_read + DCMD_GET_STATE</span></div>
+            <span class="sec-tag">pulsemed_ui_t</span>
+          </div>
+        </div>
+        <pre class="code-box">int chid = ChannelCreate(_NTO_CHF_FIXED_PRIORITY | _NTO_CHF_UNBLOCK);
+pthread_mutexattr_setprotocol(&amp;mattr, PTHREAD_PRIO_INHERIT);
+resmgr_attach(dpp, &amp;rattr, "/dev/pulsemed0", _FTYPE_ANY, 0, ...);
+SIGEV_PULSE_INIT(&amp;sev, coid, PRIO_SAFETY_LOOP, PULSE_CODE_CONTROL_TICK, 0);
+secpol_transition_type(NULL, "pulsemed_super_t", 0);</pre>
+      </div>
+
+      <!-- Tab 3: CI Benchmarks -->
+      <div id="tab-ci" class="tab-panel">
+        <div class="panel-header" style="margin-bottom:8px;">
+          <h2>Measured Linux x86_64 CI Latency</h2>
+          <span class="panel-sub" id="ci-status">Loading CI artifacts…</span>
+        </div>
+        <table class="data-table mono">
+          <thead>
+            <tr>
+              <th>Operation (100k samples)</th>
+              <th>Compiler</th>
+              <th>p50 ns</th>
+              <th>p99 ns</th>
+              <th>Max ns</th>
+            </tr>
+          </thead>
+          <tbody id="ci-tbody"></tbody>
+        </table>
+        <div class="scope-note">
+          <strong>Verification Scope:</strong> C11 safety core, zero-heap linker trap (<span class="mono">-Wl,--wrap=malloc</span>), 100,000-sample <span class="mono">CLOCK_MONOTONIC</span> benchmarks, and GCC / Clang ASan+UBSan suites execute on GitHub Actions Linux x86_64. Native QNX OS 8.0 <span class="mono">resmgr</span>, <span class="mono">secpol</span>, and <span class="mono">mkifs</span> buildfiles (<span class="mono">x86_64</span> &amp; <span class="mono">aarch64le</span>) undergo structural verification; QNX SDP 8.0 cross-compilation and target hardware execution are not claimed without an SDP host.
+        </div>
+      </div>
+    </aside>
+  </main>
+
+  <footer class="footer">
+    <span>PulseMedQNX 8.0 · Open-Source MIT License · Built for QNX Global Hackathon 2026 (Track 1: Robotics &amp; Medical)</span>
+    <span><a href="https://github.com/webinstudio-plugins/pulsemed-qnx8" target="_blank" rel="noopener">GitHub Repository &amp; CI Runs</a></span>
+  </footer>
+
+  <script type="module" src="app.mjs"></script>
+</body>
+</html>

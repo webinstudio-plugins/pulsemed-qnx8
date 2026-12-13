@@ -1,0 +1,37 @@
+# PulseMedQNX 8.0 — QNX OS 8.0 Least-Privilege Security Policy (secpol)
+# Separates safety supervisor, sensor daemon, and clinical telemetry UI into
+# distinct non-root types with explicit pathspace and ability boundaries.
+
+type pulsemed_super_init_t;
+type pulsemed_super_t;
+type pulsemed_sensor_t;
+type pulsemed_ui_t;
+
+# Startup transition: allow init domain to mount /dev/pulsemed0 then lock down.
+allow_attach pulsemed_super_init_t /dev/pulsemed0;
+allow pulsemed_super_init_t pulsemed_super_t:process transition;
+
+# Supervisor runtime abilities: real-time priority ceiling 63, lock memory, no spawn.
+allow pulsemed_super_init_t self:ability {
+    pathspace
+    priority:1-63
+    mem_lock
+    channel_create
+};
+
+allow pulsemed_super_t self:ability {
+    priority:50-63
+    mem_lock
+};
+
+# Sensor acquisition daemon may submit 1 kHz frames via devctl only.
+allow pulsemed_sensor_t pulsemed_super_t:channel connect;
+allow pulsemed_sensor_t self:ability {
+    priority:30-45
+};
+
+# Clinical telemetry gateway receives read-only status snapshots (priority <= 25).
+allow pulsemed_ui_t pulsemed_super_t:channel connect;
+allow pulsemed_ui_t self:ability {
+    priority:10-25
+};
