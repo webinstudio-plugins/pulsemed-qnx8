@@ -6,6 +6,16 @@
 
 **PulseMedQNX 8.0** is a zero-heap, deterministic **1 kHz Surgical Robotics Force-Feedback & Multi-Channel ICU Infusion Pump Safety Supervisor** engineered for **QNX OS 8.0** (Track 1: Robotics & Medical + Best Use of QNX-Specific Technologies).
 
+## Live Clinical Workbench & Fault-Containment Captures
+
+| Nominal 1 kHz Dual-Domain TMR | Single-Sensor Drift Isolation (`DEGRADED_TMR`) |
+|---|---|
+| ![Nominal 1 kHz TMR Workbench](assets/01_nominal_tmr_workbench.png) | ![Degraded TMR Force Ch.2 Isolation](assets/02_degraded_tmr_isolation.png) |
+
+| Fail-Closed `EMERGENCY_CLAMP` & 1-Bit Tamper Proof | QNX 8.0 Priority/Secpol & Linux CI Benchmarks |
+|---|---|
+| ![Emergency Clamp and CRC-32C Tamper](assets/03_emergency_clamp_tamper.png) | ![QNX 8.0 Architecture and CI Benchmarks](assets/04_qnx8_architecture_ci.png) |
+
 ## Why QNX OS 8.0 for Medical Robotics & ICU Supervision
 
 Safety-critical surgical manipulators and ICU infusion pumps share a hard real-time fault-containment contract: a single drifting sensor should be isolated cleanly without interrupting ongoing therapy, while any multi-channel divergence, line occlusion, air-in-line bubble, timing overrun, or hardware E-Stop must zero actuators within one 1 ms control frame and commit a tamper-evident forensic record.
