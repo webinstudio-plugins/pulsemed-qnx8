@@ -2,7 +2,7 @@
 
 [![PulseMedQNX C11 Safety Kernel & Workbench CI](https://github.com/webinstudio-plugins/pulsemed-qnx8/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/webinstudio-plugins/pulsemed-qnx8/actions/workflows/ci.yml)
 
-[**Open the Live Clinical Workbench**](https://webinstudio-plugins.github.io/pulsemed-qnx8/) · [C11 Safety Core](src/pulsemed_core.c) · [Native QNX OS 8.0 Resource Manager](src/qnx8/pulsemed_resmgr.c) · [QNX 8.0 Security Policy](qnx8/pulsemed.secpol)
+[**Open the Live Clinical Workbench**](https://webinstudio-plugins.github.io/pulsemed-qnx8/) · [**Watch 1080p Live Demo**](https://youtu.be/sNhsbJS_hu0) · [C11 Safety Core](src/pulsemed_core.c) · [Native QNX OS 8.0 Resource Manager](src/qnx8/pulsemed_resmgr.c) · [QNX 8.0 Security Policy](qnx8/pulsemed.secpol)
 
 **PulseMedQNX 8.0** is a zero-heap, deterministic **1 kHz Surgical Robotics Force-Feedback & Multi-Channel ICU Infusion Pump Safety Supervisor** engineered for **QNX OS 8.0** (Track 1: Robotics & Medical + Best Use of QNX-Specific Technologies).
 
